@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接触8割削減：パラメータ可変シミュレーター｜九条丈二</title>
+<meta name="description" content="接触削減率、基本再生産数、世代時間、報告遅延を変更して感染日・報告日別の曲線を比較する公開シミュレーター。原図の再現ではなく、仮定を明示した概念実験です。">
+<meta name="theme-color" content="#081628"><link rel="canonical" href="https://georgekujo.com/80-percent-simulator/">
+<link rel="icon" href="/assets/emblem.jpg" type="image/jpeg">
+<style>
+:root{color-scheme:light;--ink:#132b46;--muted:#51647a;--bg:#f2f6f9;--navy:#081628;--blue:#2363ca;--orange:#d37816;--line:#d9e3ed}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+a{color:#1757a8}a:hover{text-decoration:none}.en{display:none}.lang-en .ja{display:none}.lang-en .en{display:inline}
+header{background:var(--navy);color:#fff;padding:12px max(20px,calc((100vw - 1160px)/2));display:flex;gap:12px;align-items:center;justify-content:space-between}
+header a{color:white;text-decoration:none;font-weight:650;display:inline-flex;align-items:center;gap:10px}header img{border-radius:50%}header nav{display:flex;align-items:center;gap:20px}header button{background:transparent;border:1px solid #8599af;border-radius:9px;color:white;padding:7px 12px;cursor:pointer}
+.hero{background:linear-gradient(125deg,#0b223e,#133b62 75%,#215480);color:white;padding:58px 22px 54px}.hero-inner{max-width:1140px;margin:auto}.kicker{letter-spacing:.09em;text-transform:uppercase;color:#9bc9f9;font-size:.79rem;font-weight:700}.hero h1{font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.3;margin:9px 0 14px;max-width:1000px}.hero p{max-width:900px;margin:0;color:#d5e5f4}.notice{margin-top:23px;padding:12px 15px;border:1px solid #6e8aab;border-radius:10px;background:#ffffff11;font-size:.93rem}
+main{max-width:1180px;margin:auto;padding:28px 18px 60px}.layout{display:grid;grid-template-columns:minmax(260px,325px) minmax(0,1fr);gap:18px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 19px #10253b0a;padding:23px}.panel h2,.panel h3{margin:0 0 14px}.panel h2{font-size:1.17rem}.controls{display:grid;gap:17px}.control label{font-size:.89rem;display:flex;justify-content:space-between;gap:8px;font-weight:640}.control output{font-variant-numeric:tabular-nums;color:#155eb7;font-weight:750}.control input[type=range]{width:100%;accent-color:#2464ca;cursor:pointer}.hint{display:block;font-size:.77rem;color:var(--muted);line-height:1.42}.switches{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}.switches label{font-size:.82rem;font-weight:700;display:block}.switches select{width:100%;padding:9px 4px;border:1px solid #b4c3d3;border-radius:8px;background:white;color:var(--ink);margin-top:4px}.toggle{display:flex;align-items:center;gap:9px;font-size:.9rem;margin:18px 0 4px}.toggle input{accent-color:#235dc2}
+.buttons{display:flex;flex-wrap:wrap;gap:9px;margin:19px 0 8px}.buttons button{padding:9px 13px;background:#eaf1f9;color:#173f6e;border:1px solid #b6cee7;border-radius:9px;font-size:.84rem;font-weight:700;cursor:pointer}.buttons button:hover{background:#dceafb}.buttons button.primary{background:#195aaf;color:white;border-color:#195aaf}.buttons button:disabled{opacity:.45;cursor:wait}
+.state{font-size:.8rem;color:var(--muted);min-height:22px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}.metric{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#f8fbfe}.metric span{display:block;font-size:.76rem;color:#52667c}.metric strong{font-size:1.38rem;font-variant-numeric:tabular-nums}.metric .minor{font-size:.73rem;display:block;color:var(--muted)}
+.chart-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}.chart-head h2{margin-bottom:0}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.81rem;color:#425670;margin:10px 0 2px}.dot{display:inline-block;width:19px;height:3px;vertical-align:middle;margin-right:5px}.dot.blue{background:var(--blue)}.dot.orange{background:var(--orange)}.dot.gray{background:#8090a3}canvas{width:100%;height:420px;display:block;max-width:100%;touch-action:pan-y}.chart-frame{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:9px}
+.section-foot{font-size:.83rem;color:var(--muted);margin:12px 0 0}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:.85rem}th:first-child,td:first-child{text-align:left}th{background:#f5f8fc}.blocks{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.method p,.method li{font-size:.91rem;color:#394b5f}.method code{font-family:ui-monospace,monospace;color:#174e95;background:#eef4fa;border-radius:4px;padding:2px 4px}.sources a{overflow-wrap:anywhere}.foot{background:#081628;color:#cbd8e7;text-align:center;padding:28px 15px;font-size:.84rem}.foot a{color:#b7d5ff}
+@media(max-width:870px){.layout{grid-template-columns:1fr}.blocks{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:560px){header nav>a{display:none}main{padding:16px 10px 32px}.panel{padding:15px}.metrics{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:span 2}canvas{height:350px}.hero{padding:40px 17px}.switches{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><a href="/ja/"><img src="/assets/emblem.jpg" alt="" width="32" height="32"> George Kujo</a><nav><a href="/ja/research/covid-policy/"><span class="ja">COVID政策検証</span><span class="en">COVID policy research</span></a><button type="button" id="language" aria-label="Switch language">English</button></nav></header>
+<section class="hero"><div class="hero-inner">
+<div class="kicker">George Kujo / Interactive Research Tools · v0.1 (2026-12-30)</div>
+<h1><span class="ja">「接触8割削減」のグラフを自分で動かす</span><span class="en">Explore the “80% contact reduction” curves</span></h1>
+<p><span class="ja">接触削減率、基本再生産数、世代時間、報告遅延などを変更し、感染日別と報告日別の曲線を比較できます。政策数値を論じる前に、どの仮定がどの結果を生むのかを可視化します。</span><span class="en">Change contact reduction, reproduction number, generation time, and reporting delay. Compare infection-date and report-date curves to see how assumptions shape the result.</span></p>
+<div class="notice"><strong><span class="ja">重要：原図の再現ではありません。</span><span class="en">Important: Not a reconstruction of the historical chart.</span></strong> <span class="ja">このページは独立した単純化モデルによる概念実験です。2020年の西浦博教授の計算コード、実際の感染者数、政策効果の推定ではありません。</span><span class="en">This is an independent conceptual simulation. It is not Hiroshi Nishiura’s 2020 code, observed case data, or a causal estimate of policy effects.</span></div>
+</div></section>
+<main>
+<div class="layout">
+<section class="panel" aria-label="Parameters">
+<h2><span class="ja">パラメータ</span><span class="en">Parameters</span></h2>
+<div class="controls">
+<div class="control"><label for="q"><span><span class="ja">接触削減率：主シナリオ</span><span class="en">Contact reduction: primary</span></span><output id="qVal">80%</output></label><input id="q" type="range" min="0" max="95" step="1" value="80"></div>
+<div class="control"><label for="compare"><span><span class="ja">接触削減率：比較シナリオ</span><span class="en">Contact reduction: comparison</span></span><output id="compareVal">65%</output></label><input id="compare" type="range" min="0" max="95" step="1" value="65"></div>
+<div class="control"><label for="r0"><span><span class="ja">基本再生産数 R₀</span><span class="en">Basic reproduction number R₀</span></span><output id="r0Val">2.5</output></label><input id="r0" type="range" min="1.2" max="4" step="0.1" value="2.5"></div>
+<div class="control"><label for="gen"><span><span class="ja">平均世代時間</span><span class="en">Mean generation interval</span></span><output id="genVal">5日</output></label><input id="gen" type="range" min="2" max="9" step="0.5" value="5"></div>
+<div class="control"><label for="init"><span><span class="ja">介入直前の1日当たり感染者数（仮定）</span><span class="en">Hypothetical daily infections at day 0</span></span><output id="initVal">1,000</output></label><input id="init" type="range" min="100" max="3000" step="100" value="1000"><small class="hint"><span class="ja">介入前は同数の感染が継続していたと仮定。</span><span class="en">A constant pre-intervention incidence is assumed.</span></small></div>
+<div class="control"><label for="delay"><span><span class="ja">平均報告遅延</span><span class="en">Mean reporting delay</span></span><output id="delayVal">7日</output></label><input id="delay" type="range" min="0" max="14" step="1" value="7"></div>
+<div class="control"><label for="days"><span><span class="ja">表示期間</span><span class="en">Simulation horizon</span></span><output id="daysVal">90日</output></label><input id="days" type="range" min="30" max="120" step="10" value="90"></div>
+</div>
+<div class="switches">
+<label for="metric"><span class="ja">表示する指標</span><span class="en">Series</span><select id="metric"><option value="infection">感染日別 / Infection date</option><option value="report">報告日別 / Report date</option></select></label>
+<label for="scale"><span class="ja">縦軸スケール</span><span class="en">Y-axis</span><select id="scale"><option value="log">対数 / Logarithmic</option><option value="linear">線形 / Linear</option></select></label>
+</div>
+<label class="toggle" for="baseline"><input id="baseline" type="checkbox"><span class="ja">削減率0%の参考曲線も表示</span><span class="en">Show 0% reduction as reference</span></label>
+<div class="buttons"><button id="reset" type="button"><span class="ja">初期値に戻す</span><span class="en">Reset</span></button><button class="primary" id="play" type="button"><span class="ja">変化を再生</span><span class="en">Animate</span></button><button id="video" type="button"><span class="ja">動画を保存 (WebM)</span><span class="en">Save video (WebM)</span></button></div>
+<p class="state" id="state" role="status" aria-live="polite"></p>
+</section>
+<section class="panel">
+<div class="metrics" aria-live="polite">
+<div class="metric"><span><span class="ja">主シナリオの実効再生産数</span><span class="en">Primary effective reproduction</span></span><strong id="reff">0.50</strong><small class="minor" id="trend"></small></div>
+<div class="metric"><span><span class="ja">比較シナリオの実効再生産数</span><span class="en">Comparison effective reproduction</span></span><strong id="creff">0.88</strong><small class="minor" id="ctrend"></small></div>
+<div class="metric"><span><span class="ja">Rを1未満にする最小削減率</span><span class="en">Threshold reduction for R below 1</span></span><strong id="critical">60.0%</strong><small class="minor"><span class="ja">理論上の境界値（超過が必要）</span><span class="en">Threshold (must exceed)</span></small></div>
+</div>
+<div class="chart-head"><h2><span class="ja">新規感染者数のモデル曲線</span><span class="en">Modeled daily incident cases</span></h2><span class="state" id="modeLabel"></span></div>
+<div class="legend"><span><i class="dot blue"></i><span class="ja">主シナリオ</span><span class="en">Primary</span></span><span><i class="dot orange"></i><span class="ja">比較シナリオ</span><span class="en">Comparison</span></span><span id="baselineLegend" hidden><i class="dot gray"></i><span class="ja">0%削減</span><span class="en">0% reduction</span></span></div>
+<div class="chart-frame"><canvas id="chart" role="img" aria-label="介入後の日別モデル感染者数の比較グラフ"></canvas></div>
+<div class="buttons"><button id="png" type="button"><span class="ja">グラフをPNG保存</span><span class="en">Save chart PNG</span></button><button id="csv" type="button"><span class="ja">全データをCSV保存</span><span class="en">Export CSV</span></button><button id="share" type="button"><span class="ja">設定URLをコピー</span><span class="en">Copy settings URL</span></button></div>
+<p class="section-foot"><span class="ja">横軸：介入開始からの日数。縦軸：モデル内の1日当たりの新規感染数。これらは予測値・実測値ではありません。対数軸では0人を log₁₀(人数+1) で表示します。</span><span class="en">X-axis: days after intervention. Y-axis: hypothetical daily new infections, not observed or predicted cases. The log display uses log10(count + 1).</span></p>
+<h3 style="margin-top:22px"><span class="ja">100人未満になるまでの日数</span><span class="en">Days until below 100 cases</span></h3>
+<p class="section-foot" id="crossing"></p>
+<h3 style="margin-top:21px"><span class="ja">日ごとの数値比較</span><span class="en">Numerical comparison</span></h3>
+<div class="table-wrap"><table><thead><tr><th><span class="ja">経過日数</span><span class="en">Day</span></th><th id="headA">80%</th><th id="headB">65%</th><th><span class="ja">比（主/比較）</span><span class="en">Ratio A/B</span></th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+</div>
+<div class="blocks">
+<section class="panel method"><h2><span class="ja">計算方法と限界</span><span class="en">Method and limitations</span></h2>
+<p><strong>R<sub>eff</sub> = R₀ × (1 − q)</strong>（<span class="ja">q は接触削減率</span><span class="en">q is contact reduction</span>）。<span class="ja">この関係は、接触削減が感染機会に比例して作用するという強い仮定です。現実の接触構造や感染リスクが一様であるという意味ではありません。</span><span class="en">This assumes contact reductions map proportionally to transmission opportunities—a strong simplifying assumption.</span></p>
+<p><span class="ja">介入後の日別感染数は、一定の R<sub>eff</sub> と、平均世代時間を持つガンマ分布（形状3）の離散更新方程式で計算します。報告日別曲線は、感染日別曲線を平均報告遅延のポアソン分布で畳み込んでいます。初期21日以上の履歴は一定の感染数とします。</span><span class="en">Daily infections follow a discrete renewal equation with constant effective reproduction number and gamma-distributed generation intervals (shape 3). A Poisson reporting-delay distribution converts infections to reported cases. Pre-intervention incidence is held constant.</span></p>
+<p><strong><span class="ja">未考慮：</span><span class="en">Not modeled:</span></strong> <span class="ja">感受性人口の減少、年齢・地域・接触ネットワークの異質性、実際の移動・接触データ、行動変容、輸入例、検査率の変動、報告曜日効果、パラメータ推定誤差、反実仮想の識別。感染数が大きく増える条件ではモデルは特に非現実的です。</span><span class="en">Susceptible depletion, demographic/network heterogeneity, observed contacts, behavior change, importation, ascertainment, weekday effects, parameter uncertainty, or causal identification. High-growth trajectories quickly become unrealistic.</span></p>
+<p><span class="ja">「100人未満」の到達日は選択した計算上の指標・表示期間に依存します。政策の正しさや個別の研究者の誤りを、この図だけから判定することはできません。</span><span class="en">The day-below-100 result depends on the metric and horizon. This tool alone cannot validate a policy or establish an error in a historical analysis.</span></p>
+</section>
+<section class="panel method sources"><h2><span class="ja">原資料と関連論考</span><span class="en">Sources and related commentary</span></h2>
+<p><span class="ja">本シミュレーターを用いて一次資料のグラフを検証する場合は、元の計算仕様、初期値、感染日／報告日、削減率の定義、グラフの縦軸を照合する必要があります。</span><span class="en">Reproducing a published chart requires its exact model, initial conditions, infection/report dates, contact-reduction definition, and axis choices.</span></p>
+<ul>
+<li><a href="https://www.mhlw.go.jp/content/10900000/000625845.pdf" target="_blank" rel="noopener"><span class="ja">厚生労働省：専門家会議「状況分析・提言」（2020年4月22日）</span><span class="en">MHLW: Experts' meeting statement, 22 April 2020 (PDF, Japanese)</span></a></li>
+<li><a href="https://agora-web.jp/archives/260924070425.html" target="_blank" rel="noopener"><span class="ja">九条丈二「間違った『8割削減』は、なぜ訂正されなかったのか」</span><span class="en">George Kujo: Why was the “80% reduction” target not corrected? (Japanese)</span></a></li>
+<li><a href="https://agora-web.jp/archives/260406032251.html" target="_blank" rel="noopener"><span class="ja">アゴラ：接触8割削減の科学的根拠を検証した関連論考</span><span class="en">Agora: critical analysis of the scientific basis for 80% reduction (Japanese)</span></a></li>
+<li><a href="/ja/research/covid-policy/"><span class="ja">九条丈二：COVID政策検証プロジェクト</span><span class="en">George Kujo: COVID Policy Review project</span></a></li>
+</ul>
+<p><span class="ja">改訂履歴：v0.1（2026年12月30日）・教育用モデル公開。原図の厳密な再現・実証検証は未実施。</span><span class="en">Version: v0.1 (30 December 2026). Educational model only; exact historical reconstruction and empirical validation not completed.</span></p>
+</section>
+</div>
+</main>
+<footer class="foot">© 2026 George Kujo — Independent Researcher · <a href="/ja/">georgekujo.com</a> · <a href="mailto:research@georgekujo.com">research@georgekujo.com</a></footer>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const defaults={q:80,compare:65,r0:2.5,gen:5,init:1000,delay:7,days:90,metric:"infection",scale:"log",baseline:false};
+let isEN=new URLSearchParams(location.search).get("lang")==="en";
+let busy=false;
+function L(ja,en){return isEN?en:ja;}
+function number(v){if(!Number.isFinite(v))return "—";return Math.round(v).toLocaleString(isEN?"en-US":"ja-JP");}
+function format(v){if(v>=1e12)return v.toExponential(1);return number(v);}
+const params=new URLSearchParams(location.search);
+for(const id of ["q","compare","r0","gen","init","delay","days","metric","scale"]){
+ if(params.has(id)){const el=$(id),v=params.get(id);if(el.tagName==="SELECT"){if([...el.options].some(o=>o.value===v))el.value=v;}else{let x=Number(v);if(Number.isFinite(x)){x=Math.max(+el.min,Math.min(+el.max,x));el.value=x;}}}
+}
+if(params.get("baseline")==="1")$("baseline").checked=true;
+function langRender(){document.body.classList.toggle("lang-en",isEN);document.documentElement.lang=isEN?"en":"ja";$("language").textContent=isEN?"日本語":"English";}
+langRender();
+function settings(){return {q:+$("q").value,compare:+$("compare").value,r0:+$("r0").value,gen:+$("gen").value,init:+$("init").value,delay:+$("delay").value,days:+$("days").value,metric:$("metric").value,scale:$("scale").value,baseline:$("baseline").checked};}
+function gammaWeights(g){const theta=g/3,arr=[];let sum=0;for(let s=1;s<=Math.max(30,Math.ceil(6*g));s++){const w=s*s*Math.exp(-s/theta)/(2*theta*theta*theta);arr.push(w);sum+=w;}return arr.map(w=>w/sum);}
+function delayWeights(mu){if(mu===0)return [1];let p=Math.exp(-mu),arr=[p];for(let k=1;k<=Math.max(35,Math.ceil(3*mu+12));k++){p=p*mu/k;arr.push(p);}const sum=arr.reduce((a,b)=>a+b,0);return arr.map(x=>x/sum);}
+function simulate(q,p,gw,dw){
+ const reff=p.r0*(1-q/100),inc=Array(p.days+1).fill(0),rep=Array(p.days+1).fill(0);
+ inc[0]=p.init;
+ for(let t=1;t<=p.days;t++){let total=0;for(let j=0;j<gw.length;j++){const past=t-(j+1);total+=gw[j]*(past>=1?inc[past]:p.init);}inc[t]=reff*total;}
+ for(let t=0;t<=p.days;t++){let total=0;for(let j=0;j<dw.length;j++){const past=t-j;total+=dw[j]*(past>=1?inc[past]:p.init);}rep[t]=total;}
+ return {infection:inc,report:rep,reff};
+}
+let chartData=null;
+function crossing(a){for(let d=1;d<a.length;d++)if(a[d]<100)return d;return null;}
+function lineText(v){return v===null?L("表示期間内に未到達","Not reached within horizon"):L(v+"日","Day "+v);}
+function paint(){
+ if(!chartData)return;
+ const p=chartData.p,series=chartData.series,canvas=$("chart"),w=Math.max(350,canvas.clientWidth),h=canvas.clientHeight||420,dpr=Math.min(2,window.devicePixelRatio||1);
+ canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+ const c=canvas.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);c.fillStyle="#fff";c.fillRect(0,0,w,h);
+ const left=w<500?52:68,right=w-18,top=37,bottom=h-48,graphW=right-left,graphH=bottom-top;
+ const a=series.a[p.metric],b=series.b[p.metric],base=series.base[p.metric];
+ const data=p.baseline?[a,b,base]:[a,b];let max=1;for(const ar of data)for(const x of ar)if(Number.isFinite(x))max=Math.max(max,x);
+ const isLog=p.scale==="log";let axisMax=isLog?Math.max(1,Math.ceil(Math.log10(max+1))):max*1.08;
+ const xAt=t=>left+graphW*t/p.days;
+ const yAt=v=>bottom-graphH*(isLog?Math.log10(Math.max(0,v)+1)/axisMax:Math.max(0,v)/axisMax);
+ c.font="11px system-ui,sans-serif";c.textAlign="right";c.textBaseline="middle";c.lineWidth=1;
+ const ticks=isLog?Math.max(1,Math.round(axisMax)):5;
+ for(let i=0;i<=ticks;i++){const val=isLog?Math.pow(10,i)-1:axisMax*i/ticks,y=yAt(val);c.strokeStyle="#e1e8ef";c.beginPath();c.moveTo(left,y);c.lineTo(right,y);c.stroke();c.fillStyle="#52667b";c.fillText(format(val),left-8,y);}
+ c.textAlign="center";c.textBaseline="top";for(let t=0;t<=p.days;t+=p.days<=60?10:20){const x=xAt(t);c.fillStyle="#51657a";c.fillText(t,x,bottom+11);}
+ if(p.days%20!==0&&p.days%10!==0){c.fillText(p.days,xAt(p.days),bottom+11);}
+ c.font="600 12px system-ui,sans-serif";c.fillStyle="#223c58";c.textAlign="left";c.fillText(L("新規感染者数／日","New cases / day")+" | "+(isLog?L("対数","log"):L("線形","linear")),left,10);
+ c.textAlign="right";c.fillText(L("介入後の日数","Days after intervention"),right,bottom+29);
+ const draw=(arr,color,dashed)=>{c.save();c.strokeStyle=color;c.lineWidth=2.7;c.setLineDash(dashed?[6,5]:[]);c.beginPath();let started=false;for(let d=0;d<arr.length;d++){const y=yAt(arr[d]);if(!Number.isFinite(y))continue;if(!started){c.moveTo(xAt(d),Math.max(top,Math.min(bottom,y)));started=true;}else c.lineTo(xAt(d),Math.max(top,Math.min(bottom,y)));}c.stroke();c.restore();};
+ if(p.baseline)draw(base,"#8394a8",true);
+ draw(b,"#d37816",false);draw(a,"#2363ca",false);
+ c.font="bold 12px system-ui,sans-serif";c.textAlign="right";c.fillStyle="#193b60";c.fillText("A "+p.q+"%  /  B "+p.compare+"%",right,10);
+}
+function render(){
+ const p=settings(),gw=gammaWeights(p.gen),dw=delayWeights(p.delay);
+ const a=simulate(p.q,p,gw,dw),b=simulate(p.compare,p,gw,dw),base=p.baseline?simulate(0,p,gw,dw):{infection:[],report:[]};
+ chartData={p,series:{a,b,base}};
+ const displays={q:p.q+"%",compare:p.compare+"%",r0:p.r0.toFixed(1),gen:p.gen+L("日"," d"),init:number(p.init),delay:p.delay+L("日"," d"),days:p.days+L("日"," d")};
+ for(const id in displays)$(id+"Val").textContent=displays[id];
+ $("reff").textContent=a.reff.toFixed(2);$("creff").textContent=b.reff.toFixed(2);
+ const trend=r=>r<1?L("減少傾向（モデル）","Declining (model)"):r>1?L("増加傾向（モデル）","Growing (model)"):L("理論上は横ばい","Stationary (model)");
+ $("trend").textContent=trend(a.reff);$("ctrend").textContent=trend(b.reff);
+ $("critical").textContent=((1-1/p.r0)*100).toFixed(1)+"%";
+ $("headA").textContent=L("主 ","A ")+p.q+"%";$("headB").textContent=L("比較 ","B ")+p.compare+"%";
+ $("baselineLegend").hidden=!p.baseline;
+ $("modeLabel").textContent=p.metric==="infection"?L("感染日別","Infection date"):L("報告日別","Report date");
+ const ca=crossing(a[p.metric]),cb=crossing(b[p.metric]);
+ $("crossing").textContent=L("主シナリオ：","Primary: ")+lineText(ca)+" ｜ "+L("比較シナリオ：","Comparison: ")+lineText(cb)+L("。初日には遡及しません。",". Day 0 is excluded.");
+ const ds=[0,7,14,30,60,90,120].filter(d=>d<=p.days),rows=$("rows");rows.textContent="";
+ for(const d of ds){const tr=document.createElement("tr");const vA=a[p.metric][d],vB=b[p.metric][d];for(const str of [String(d),format(vA),format(vB),vB>0?(vA/vB).toFixed(3):"—"]){const td=document.createElement("td");td.textContent=str;tr.appendChild(td);}rows.appendChild(tr);}
+ paint();
+}
+for(const id of ["q","compare","r0","gen","init","delay","days","metric","scale","baseline"])$(id).addEventListener("input",render);
+$("language").addEventListener("click",()=>{isEN=!isEN;langRender();render();});
+$("reset").addEventListener("click",()=>{if(busy)return;for(const id in defaults){if(id==="baseline")$(id).checked=defaults[id];else $(id).value=defaults[id];}render();$("state").textContent=L("初期値に戻しました。","Default settings restored.");});
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);}
+$("png").addEventListener("click",()=>{$("chart").toBlob(b=>{if(b)download(b,"contact-reduction-curves.png");},"image/png");});
+$("csv").addEventListener("click",()=>{const d=chartData,p=d.p;let out="day,primary_infection,primary_report,comparison_infection,comparison_report,baseline_infection,baseline_report\n";for(let i=0;i<=p.days;i++)out+=[i,d.series.a.infection[i],d.series.a.report[i],d.series.b.infection[i],d.series.b.report[i],p.baseline?d.series.base.infection[i]:"",p.baseline?d.series.base.report[i]:""].join(",")+"\n";out+="# model=discrete renewal with gamma shape 3; report delay=Poisson; not historical reconstruction\n";out+="# r0="+p.r0+"; q_primary="+p.q+"; q_compare="+p.compare+"; mean_generation_days="+p.gen+"; mean_report_delay_days="+p.delay+"; initial_daily="+p.init+"\n";download(new Blob(["\ufeff",out],{type:"text/csv;charset=utf-8"}),"contact-reduction-model.csv");});
+$("share").addEventListener("click",async()=>{const p=settings(),url=new URL(location.href);for(const id in p)url.searchParams.set(id,id==="baseline"?(p[id]?"1":"0"):p[id]);url.searchParams.set("lang",isEN?"en":"ja");try{await navigator.clipboard.writeText(url.toString());$("state").textContent=L("設定URLをコピーしました。","Settings URL copied.");}catch(e){$("state").textContent=url.toString();}});
+function animate(record){
+ if(busy)return;
+ if(record&&(!("MediaRecorder" in window)||!HTMLCanvasElement.prototype.captureStream)){$("state").textContent=L("このブラウザでは動画保存を利用できません。Chrome等でお試しください。","Video recording is not supported by this browser.");return;}
+ let recorder=null,stream=null,chunks=[];
+ if(record){try{stream=$("chart").captureStream(24);const variants=["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];const mime=variants.find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw Error("WebM not supported");recorder=new MediaRecorder(stream,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};recorder.onstop=()=>{if(chunks.length)download(new Blob(chunks,{type:mime}),"contact-reduction-animation.webm");stream.getTracks().forEach(t=>t.stop());$("state").textContent=L("動画の保存を開始しました。","Video download started.");};recorder.start(250);}catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());$("state").textContent=L("動画記録を開始できませんでした。","Could not start WebM recording.");return;}}
+ busy=true;$("play").disabled=true;$("video").disabled=true;$("state").textContent=L("接触削減率を0〜95%まで変化させています。","Animating contact reduction from 0% to 95%.");
+ const start=performance.now(),duration=5500;
+ function frame(t){const r=Math.min(1,(t-start)/duration);$("q").value=Math.round(95*r);render();if(r<1)requestAnimationFrame(frame);else{busy=false;$("play").disabled=false;$("video").disabled=false;if(recorder&&recorder.state!=="inactive")recorder.stop();else $("state").textContent=L("アニメーション終了。","Animation completed.");}}
+ requestAnimationFrame(frame);
+}
+$("play").addEventListener("click",()=>animate(false));$("video").addEventListener("click",()=>animate(true));
+window.addEventListener("resize",()=>{if(chartData)paint();});
+render();
+})();
+</script>
+</body></html>
