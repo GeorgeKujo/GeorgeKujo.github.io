@@ -66,12 +66,25 @@ body.figure .hero{padding:24px 18px}body.figure h1{font-size:clamp(1.6rem,3vw,2.
 .fit .table-wrap{font-variant-numeric:tabular-nums}
 @media(max-width:960px){.fitGrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.fitBox{padding:9px 7px}.fitBox table td,.fitBox table th{padding:6px 3px;font-size:.75rem}.fitBox td:nth-child(2){font-size:.86rem}.fitOptions{gap:3px 13px}.fitHead{font-size:.83rem}}
+#search{scroll-margin-top:12px}
+#search .gridModes{margin:15px 0 10px}
+#search .gridScope{font-size:.86rem;font-weight:600;color:#284a6b;margin:8px 0}
+#search .gridCard{border:1px solid var(--line);border-radius:12px;padding:16px;background:#f8fbfe;min-width:0}
+#search .gridCard h3{margin:0;font-size:1rem}
+#search .gridScore{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:.83rem;color:#45617c}
+.gridScore strong{font-size:1.85rem;line-height:1.4;color:#173f6e;font-variant-numeric:tabular-nums}
+.gridCard dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:.86rem;margin:10px 0;border-top:1px solid var(--line);padding-top:10px}
+.gridCard dd{margin:0;font-weight:600;text-align:right}
+#search .buttons{margin-bottom:0}
+#gridProgress{width:100%;height:10px;accent-color:#1557a9}
+#gridRanks button{border:1px solid #b6cee7;background:#edf4fb;border-radius:5px;color:#17467c;padding:5px 10px;cursor:pointer}
+@media(max-width:560px){#search .gridCard{padding:12px}#search .gridModes button{font-size:.78rem}}
 </style>
 </head>
 <body>
 <header><a href="/ja/"><img src="/assets/emblem.jpg" alt="" width="32" height="32"> George Kujo</a><nav><a href="/ja/research/covid-policy/"><span class="ja">COVID政策検証</span><span class="en">COVID policy research</span></a><button type="button" id="language" aria-label="Switch language">English</button></nav></header>
 <section class="hero"><div class="hero-inner">
-<div class="kicker">George Kujo / Interactive Research Tools · v0.3 (2026-12-31)</div>
+<div class="kicker">George Kujo / Interactive Research Tools · v0.4 (2026-12-31)</div>
 <h1><span class="ja">「接触8割削減」のグラフを自分で動かす</span><span class="en">Explore the “80% contact reduction” curves</span></h1>
 <p><span class="ja">接触削減率、基本再生産数、世代時間、報告遅延などを変更し、感染日別と報告日別の曲線を比較できます。政策数値を論じる前に、どの仮定がどの結果を生むのかを可視化します。</span><span class="en">Change contact reduction, reproduction number, generation time, and reporting delay. Compare infection-date and report-date curves to see how assumptions shape the result.</span></p>
 <div class="notice"><strong><span class="ja">重要：原図の再現ではありません。</span><span class="en">Important: Not a reconstruction of the historical chart.</span></strong> <span class="ja">このページは独立した単純化モデルによる概念実験です。2020年の西浦博教授の計算コード、実際の感染者数、政策効果の推定ではありません。</span><span class="en">This is an independent conceptual simulation. It is not Hiroshi Nishiura’s 2020 code, observed case data, or a causal estimate of policy effects.</span></div>
@@ -130,7 +143,7 @@ body.figure .hero{padding:24px 18px}body.figure h1{font-size:clamp(1.6rem,3vw,2.
 <li><a href="https://agora-web.jp/archives/260406032251.html" target="_blank" rel="noopener"><span class="ja">アゴラ：接触8割削減の科学的根拠を検証した関連論考</span><span class="en">Agora: critical analysis of the scientific basis for 80% reduction (Japanese)</span></a></li>
 <li><a href="/ja/research/covid-policy/"><span class="ja">九条丈二：COVID政策検証プロジェクト</span><span class="en">George Kujo: COVID Policy Review project</span></a></li>
 </ul>
-<p><span class="ja">改訂履歴：v0.3（2026年12月31日）図2との誤差比較と検証用CSVを追加。v0.2（2026年12月31日）図2との比較を追加。v0.1（2026年12月30日）・教育用モデル公開。原図の厳密な再現・実証検証は未実施。</span><span class="en">v0.3 (31 December 2026). Error metrics and audit CSV. v0.2 (31 December 2026). Added comparison with Figure 2. v0.1 (30 December 2026). Educational model only; exact historical reconstruction and empirical validation not completed.</span></p>
+<p><span class="ja">改訂履歴：v0.4（2026年12月31日）原図の条件探索を追加。v0.3（2026年12月31日）図2との誤差比較と検証用CSVを追加。v0.2（2026年12月31日）図2との比較を追加。v0.1（2026年12月30日）・教育用モデル公開。原図の厳密な再現・実証検証は未実施。</span><span class="en">v0.4 (31 December 2026). Added grid search. v0.3 (31 December 2026). Error metrics and audit CSV. v0.2 (31 December 2026). Added comparison with Figure 2. v0.1 (30 December 2026). Educational model only; exact historical reconstruction and empirical validation not completed.</span></p>
 </section>
 </div>
 </main>
@@ -206,6 +219,92 @@ function compareFigure(p,data){
   return {code,target,q,rows,stats};
  });
 }
+// Fixed grids for Figure 2. The wider grid is a union, so it contains every
+// restricted candidate exactly once. Omit delayed series from the objective.
+function gridPlan(){
+ const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i));
+ const strictT=seq(71,i=>(20+i)/10),wideT=seq(36,i=>(20+2*i)/10);
+ const wideR=seq(15,i=>(12+2*i)/10).concat(2.5).sort((a,b)=>a-b);
+ const starts=[5,10,15,18,19,20,21,22,25,30,35,40];
+ const seeds=[1,2,3,4,5,6,7,8,9,10,15,20,30,50,75,100];
+ const fixed=strictT.length*100,extra=wideT.length*seeds.length;
+ const blocks=[];
+ for(const r0 of wideR)for(const start of starts)if(r0!==2.5||start!==20)blocks.push({r0,start});
+ function at(id){
+  if(id<fixed)return {r0:2.5,start:20,gen:strictT[Math.floor(id/100)],seed:1+id%100};
+  id-=fixed;
+  return {...blocks[Math.floor(id/extra)],gen:wideT[Math.floor(id%extra/seeds.length)],seed:seeds[id%seeds.length]};
+ }
+ return {at,fixed,total:fixed+blocks.length*extra};
+}
+// Same RK4 update and age-specific forces as calculateSIR, with reused
+// storage. The fifth state integrates incident infections over each day.
+function gridTrace(p,q,trace){
+ const g=1/p.gen,b0=.009*p.r0*g/15758424,b1=.63*p.r0*g/76499828,b2=.361*p.r0*g/35185241;
+ let c=15758424,a=76499828-p.seed,e=35185241,I=p.seed,dayFlow=0;
+ const dt=.1;
+ for(let day=1;day<=(q===80?60:80);day++){
+  const f=day<=p.start?1:1-q/100;
+  dayFlow=0;
+  for(let j=0;j<10;j++){
+   let t=f*I;
+   const c1=b0*c*t,a1=b1*a*t,e1=b2*e*t,v1=c1+a1+e1,i1=v1-g*I;
+   const m2=I+.05*i1;t=f*m2;
+   const c2=b0*(c-.05*c1)*t,a2=b1*(a-.05*a1)*t,e2=b2*(e-.05*e1)*t,v2=c2+a2+e2,i2=v2-g*m2;
+   const m3=I+.05*i2;t=f*m3;
+   const c3=b0*(c-.05*c2)*t,a3=b1*(a-.05*a2)*t,e3=b2*(e-.05*e2)*t,v3=c3+a3+e3,i3=v3-g*m3;
+   const m4=I+dt*i3;t=f*m4;
+   const c4=b0*(c-dt*c3)*t,a4=b1*(a-dt*a3)*t,e4=b2*(e-dt*e3)*t,v4=c4+a4+e4,i4=v4-g*m4;
+   c-=dt/6*(c1+2*c2+2*c3+c4);
+   a-=dt/6*(a1+2*a2+2*a3+a4);
+   e-=dt/6*(e1+2*e2+2*e3+e4);
+   I+=dt/6*(i1+2*i2+2*i3+i4);
+   dayFlow+=dt/6*(v1+2*v2+2*v3+v4);
+  }
+  if(day>=20&&day%5===0){const ix=(day-20)/5*2;trace[ix]=I;trace[ix+1]=dayFlow;}
+ }
+}
+function gridRun(){
+ const plan=gridPlan(),samples=[new Float64Array(18),new Float64Array(26)];
+ // Four scores per candidate: all points and days 25-60, each stock and flow.
+ const results=new Float64Array(plan.total*4*3);
+ const boards=Array.from({length:8},()=>({top:[],minMax:Infinity}));
+ let done=0;
+ function offer(b,id,loss,x,y,m){
+  if(m<b.minMax)b.minMax=m;
+  const list=b.top;
+  if(list.length>=5&&list[4].loss<=loss)return;
+  list.push({id,loss,x,y,m,...plan.at(id)});
+  list.sort((u,v)=>u.loss-v.loss||u.id-v.id);
+  if(list.length>5)list.length=5;
+ }
+ function next(n){
+  const end=Math.min(plan.total,done+n);
+  for(;done<end;done++){
+   const p=plan.at(done);
+   gridTrace(p,80,samples[0]);gridTrace(p,65,samples[1]);
+   for(let test=0;test<4;test++){
+    const subset=test>=2,kind=test%2;
+    let x=0,y=0,m=0;
+    for(let i=subset?1:0;i<(subset?9:13);i++){
+     const k=i*2+kind;
+     if(i<9){const d=Math.abs(samples[0][k]-figurePoints[i][1]);x+=d;m=Math.max(m,d);}
+     const d=Math.abs(samples[1][k]-figurePoints[i][2]);y+=d;m=Math.max(m,d);
+    }
+    x/=subset?8:9;y/=subset?8:13;
+    const loss=(x+y)/2,off=done*12+test*3;
+    if(!Number.isFinite(loss))throw Error("Non-finite score");
+    results[off]=x;results[off+1]=y;results[off+2]=m;
+    if(done<plan.fixed)offer(boards[test],done,loss,x,y,m);
+    offer(boards[test+4],done,loss,x,y,m);
+   }
+  }
+  return done;
+ }
+ return {next,plan,boards,results};
+}
+
+const publishedGrid=[{"top":[{"id":2800,"loss":0.46206175264426624,"x":0.5115306580986534,"y":0.4125928471898791,"m":1.0062162186300156,"r0":2.5,"start":20,"gen":4.8,"seed":1},{"id":3501,"loss":13.858665878405851,"x":12.881330036194484,"y":14.836001720617219,"m":49.36820546622272,"r0":2.5,"start":20,"gen":5.5,"seed":2},{"id":3401,"loss":14.664963688848811,"x":12.260578780887885,"y":17.069348596809736,"m":22.947857997753005,"r0":2.5,"start":20,"gen":5.4,"seed":2},{"id":3902,"loss":19.660530573060868,"x":19.20586322040849,"y":20.11519792571325,"m":32.38910102515075,"r0":2.5,"start":20,"gen":5.9,"seed":3},{"id":4002,"loss":21.44962318128629,"x":20.484281341219443,"y":22.414965021353137,"m":71.76532270931881,"r0":2.5,"start":20,"gen":6,"seed":3}],"minMax":1.0062162186300156},{"top":[{"id":6998,"loss":69.59508631825821,"x":63.65459863376398,"y":75.53557400275245,"m":227.68479013706394,"r0":2.5,"start":20,"gen":8.9,"seed":99},{"id":6999,"loss":69.61143075763155,"x":64.22793561268365,"y":74.99492590257944,"m":235.20611101549844,"r0":2.5,"start":20,"gen":8.9,"seed":100},{"id":6894,"loss":69.66820478717095,"x":64.06573741171185,"y":75.27067216263005,"m":233.2388449893955,"r0":2.5,"start":20,"gen":8.8,"seed":95},{"id":6997,"loss":69.66994394379842,"x":63.081260574360385,"y":76.25862731323643,"m":220.16345430556783,"r0":2.5,"start":20,"gen":8.9,"seed":98},{"id":6895,"loss":69.68600838695161,"x":64.66754254249838,"y":74.70447423140486,"m":241.13531200808654,"r0":2.5,"start":20,"gen":8.8,"seed":96}],"minMax":198.83587792935555},{"top":[{"id":2800,"loss":0.4033146321056533,"x":0.4496949630322331,"y":0.35693430117907354,"m":0.7850300475347467,"r0":2.5,"start":20,"gen":4.8,"seed":1},{"id":3501,"loss":10.832401694658953,"x":8.320470607440953,"y":13.344332781876954,"m":37.602883881953346,"r0":2.5,"start":20,"gen":5.5,"seed":2},{"id":3401,"loss":15.482076215395065,"x":13.751310971245083,"y":17.212841459545047,"m":22.947857997753005,"r0":2.5,"start":20,"gen":5.4,"seed":2},{"id":3902,"loss":16.426010250886964,"x":17.557958494815708,"y":15.294062006958221,"m":27.93113125675069,"r0":2.5,"start":20,"gen":5.9,"seed":3},{"id":4002,"loss":16.669295211520822,"x":14.074151170207019,"y":19.264439252834624,"m":53.81244988195459,"r0":2.5,"start":20,"gen":6,"seed":3}],"minMax":0.7850300475347467},{"top":[{"id":3107,"loss":20.57645458429451,"x":36.146843741021954,"y":5.006065427567062,"m":127.00162187814192,"r0":2.5,"start":20,"gen":5.1,"seed":8},{"id":3006,"loss":20.97916790715086,"x":37.205206667513984,"y":4.753129146787735,"m":127.88408968673656,"r0":2.5,"start":20,"gen":5,"seed":7},{"id":3512,"loss":20.987704770837553,"x":32.20554870005726,"y":9.769860841617849,"m":124.4100917241866,"r0":2.5,"start":20,"gen":5.5,"seed":13},{"id":3208,"loss":21.347044757422097,"x":35.732638853082626,"y":6.961450661761571,"m":128.13622532335464,"r0":2.5,"start":20,"gen":5.2,"seed":9},{"id":3817,"loss":21.449892247502348,"x":29.475085200241455,"y":13.424699294763236,"m":122.32348604842451,"r0":2.5,"start":20,"gen":5.8,"seed":18}],"minMax":80.65195725192413},{"top":[{"id":2800,"loss":0.46206175264426624,"x":0.5115306580986534,"y":0.4125928471898791,"m":1.0062162186300156,"r0":2.5,"start":20,"gen":4.8,"seed":1},{"id":51151,"loss":10.70692108357495,"x":6.849380166688985,"y":14.564462000460917,"m":19.952091089239104,"r0":2.4,"start":19,"gen":5.4,"seed":4},{"id":57437,"loss":11.402640663891477,"x":18.352055578702803,"y":4.4532257490801515,"m":66.75203645974881,"r0":2.5,"start":18,"gen":4.8,"seed":2},{"id":57470,"loss":12.125364982067861,"x":13.899725140815674,"y":10.35100482332005,"m":71.76708524560411,"r0":2.5,"start":18,"gen":5.2,"seed":3},{"id":50543,"loss":13.407417415410196,"x":4.206002917428475,"y":22.608831913391917,"m":62.56340295281643,"r0":2.4,"start":18,"gen":5,"seed":4}],"minMax":1.0062162186300156},{"top":[{"id":59149,"loss":25.70975318462547,"x":39.03993660261538,"y":12.379569766635559,"m":113.46505297923181,"r0":2.5,"start":22,"gen":4.6,"seed":2},{"id":59217,"loss":28.470224608880176,"x":37.137212247118086,"y":19.803236970642267,"m":110.33297194913075,"r0":2.5,"start":22,"gen":5.4,"seed":6},{"id":66060,"loss":28.524423930777246,"x":35.39674188423994,"y":21.65210597731455,"m":124.59782031342385,"r0":2.6,"start":22,"gen":4.6,"seed":1},{"id":59200,"loss":29.224699285753346,"x":38.43411043725542,"y":20.015288134251275,"m":151.79644116555505,"r0":2.5,"start":22,"gen":5.2,"seed":5},{"id":66093,"loss":29.50850749711005,"x":31.79540074749552,"y":27.221614246724577,"m":121.19479004702083,"r0":2.6,"start":22,"gen":5,"seed":2}],"minMax":100.5833426590263},{"top":[{"id":2800,"loss":0.4033146321056533,"x":0.4496949630322331,"y":0.35693430117907354,"m":0.7850300475347467,"r0":2.5,"start":20,"gen":4.8,"seed":1},{"id":50071,"loss":8.016652534312204,"x":13.224385621804156,"y":2.8089194468202514,"m":52.27640857065609,"r0":2.4,"start":15,"gen":6.2,"seed":20},{"id":57470,"loss":8.292776399305506,"x":6.666305127717118,"y":9.919247670893895,"m":32.710386247305735,"r0":2.5,"start":18,"gen":5.2,"seed":3},{"id":51151,"loss":8.715292699782541,"x":5.661920496514102,"y":11.76866490305098,"m":18.425461314080593,"r0":2.4,"start":19,"gen":5.4,"seed":4},{"id":57437,"loss":8.737119261621261,"x":12.302057968572054,"y":5.172180554670469,"m":40.542705080068174,"r0":2.5,"start":18,"gen":4.8,"seed":2}],"minMax":0.7850300475347467},{"top":[{"id":52968,"loss":11.588005968405401,"x":18.255445011864925,"y":4.920566924945877,"m":82.02743447155149,"r0":2.4,"start":22,"gen":6.4,"seed":30},{"id":52935,"loss":14.600141118313548,"x":19.825821397109436,"y":9.37446083951766,"m":89.49072517911085,"r0":2.4,"start":22,"gen":6,"seed":20},{"id":59200,"loss":16.000832338023415,"x":24.26381909621796,"y":7.737845579828871,"m":92.34971311913392,"r0":2.5,"start":22,"gen":5.2,"seed":5},{"id":52425,"loss":16.15591692885814,"x":23.18146884052557,"y":9.130365017190709,"m":104.21144037945018,"r0":2.4,"start":21,"gen":6.8,"seed":50},{"id":59149,"loss":16.623062497257024,"x":29.73679705553833,"y":3.5093279389757157,"m":91.73812987456955,"r0":2.5,"start":22,"gen":4.6,"seed":2}],"minMax":52.35597580060045}];
 function startFigure(){
  const def={q:80,compare:65,r0:2.5,gen:4.8,start:20,seed:1,lag:12.12405,end:80,view:"stock",points:true,reports:true,common:false,omit:false,indexed:false};
  const controls=[
@@ -226,7 +325,7 @@ function startFigure(){
  for(const k of ["points","reports"])p[k]=params.get(k)!=="0";
  for(const k of ["common","omit","indexed"])p[k]=params.get(k)==="1";
  let data,recording=false;
- const url=()=>{let u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("mode","fig2");if(isEN)u.searchParams.set("lang","en");for(const k in p)if(p[k]!==def[k])u.searchParams.set(k,typeof p[k]==="boolean"?+p[k]:p[k]);return u.href;};
+ const url=()=>{let u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("mode","fig2");if(isEN)u.searchParams.set("lang","en");if(wide)u.searchParams.set("grid","wide");if(shortWindow)u.searchParams.set("window","25");for(const k in p)if(p[k]!==def[k])u.searchParams.set(k,typeof p[k]==="boolean"?+p[k]:p[k]);return u.href;};
  const home=()=>isEN?"/":"/ja/";
  const fmt=v=>v==null?"—":v.toLocaleString(isEN?"en-US":"ja-JP",{maximumFractionDigits:2});
  const pdf="https://www.mhlw.go.jp/content/10900000/000624048.pdf#page=3";
@@ -263,12 +362,120 @@ function startFigure(){
   for(const [i,f] of compareFigure(p,data).entries()){
    for(const [k,s] of f.stats.entries())for(const r of f.rows){
     const d=r.diff[k],ref=figurePoints.find(v=>v[0]===r.day)[i+1];
-    rows.push(["0.3",f.code,f.target,f.q,r.day,k?"new_last_24h":"stock",p.indexed?"day20_100":"raw",
+    rows.push(["0.4",f.code,f.target,f.q,r.day,k?"new_last_24h":"stock",p.indexed?"day20_100":"raw",
      ref,data[i][s.key][r.day],r.original,r.values[k],d,Math.abs(d),d*d,s.n,s.mae,s.rmse,s.peak,s.day,
      +p.common,+(p.omit||p.indexed),p.r0,p.gen,p.start,p.seed,p.end,pdf,url()+"#fit"].join(","));
    }
   }
-  download(new Blob(["\ufeff"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"}),"fig2-comparison-v0.3.csv");
+  download(new Blob(["\ufeff"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"}),"fig2-comparison-v0.4.csv");
+ }
+ let wide=params.get("grid")==="wide",shortWindow=params.get("window")==="25";
+ const gridLabels=L(["感染性人口","1日ごとの新規感染数"],["Infectious population","Daily new infections"]);
+ let activeGrid=null,finishedGrid=null,gridState="initial";
+ const boardIndex=()=>4*Number(wide)+2*Number(shortWindow);
+ const pageBoards=()=> (finishedGrid?finishedGrid.boards:publishedGrid).slice(boardIndex(),boardIndex()+2);
+ function searchAddress(){
+  const u=new URL(location.href);u.search="?mode=fig2";
+  if(wide)u.searchParams.set("grid","wide");
+  if(shortWindow)u.searchParams.set("window","25");
+  if(isEN)u.searchParams.set("lang","en");
+  u.hash="search";return u.href;
+ }
+ function drawSearch(){
+  const boards=pageBoards();
+  $("gridMessage").textContent="";
+  $("wide").setAttribute("aria-pressed",String(wide));$("strict").setAttribute("aria-pressed",String(!wide));
+  $("window25").checked=shortWindow;
+  $("gridScope").textContent=(wide?L("117,116通り ｜ R₀ と開始日を含めて探索","117,116 candidates · varying R₀ and start day"):L("7,100通り ｜ R₀＝2.5、20日目に削減開始","7,100 candidates · R₀ = 2.5, start day 20"))+
+    (shortWindow?L(" ｜ 各8点"," · 8 points each"):L(" ｜ 80％線は9点、65％線は13点"," · 9 points at 80%, 13 at 65%"));
+  $("gridCards").innerHTML=boards.map((b,i)=>{
+   const v=b.top[0];
+   const peaks=[80,65].map(q=>{
+    const a=calculateSIR({...def,...v},q)[i?"flow":"stock"];
+    const max=Math.max(...a),day=a.indexOf(max);
+    return L(day+"日目・"+fixed(max),"Day "+day+" · "+fixed(max));
+   });
+   const peakLine=peaks[0]===peaks[1]?peaks[0]:"80% "+peaks[0]+" / 65% "+peaks[1];
+   const pairs=[[L("基本再生産数 R₀","Basic reproduction number R₀"),v.r0],
+   [L("削減開始","Intervention"),L(v.start+"日目","Day "+v.start)],
+   [L("平均感染性期間","Mean infectious period"),v.gen+L("日"," days")],
+   [L("初期の感染性人口","Initially infectious"),v.seed+L("人","")]];
+   return `<article class="gridCard"><h3>${gridLabels[i]}</h3>
+    <div class="gridScore"><strong>${fixed(v.loss)}</strong>${L("最小の平均誤差","Minimum mean of MAEs")}</div>
+    <p class="meta">MAE　80%　${fixed(v.x)}　 /　65%　${fixed(v.y)}</p>
+    <dl>${pairs.map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join("")}</dl>
+    <p class="meta">${L("流行80日目までのピーク（全日）","Peak across all days through day 80")}</p><strong>${peakLine}</strong>
+    <div class="buttons"><button data-candidate="${i},0" aria-label="${gridLabels[i]} · ${L('グラフで見る','View chart')}">${L("グラフで見る ↑","View chart ↑")}</button></div>
+   </article>`;
+  }).join("");
+  $("gridNotes").textContent=(wide?
+    L("新規感染数の最上位候補は削減開始が22日目で、ピークが5日刻みの採点から外れます。","The best daily-incidence candidate starts the intervention on day 22. Its peak falls between scored dates. "):
+    shortWindow?L("20日目の頂点はこの集計から外れています。","The day-20 peak is excluded. "):
+    L("新規感染数の最上位候補では、初期人数と平均感染性期間が探索範囲の上限に近く、範囲を広げると結果が変わる可能性があります。","For new infections the best seed and duration are near the upper limits. A wider range could change the result. "))+L("全点での最大のずれを最小にする基準でも、感染性人口の最小値は "+fixed(boards[0].minMax)+"、新規感染数は "+fixed(boards[1].minMax)+" です。上の平均誤差とは別に、各候補の最大絶対差を比べた値です。","Using the largest absolute gap as a separate objective gives minima of "+fixed(boards[0].minMax)+" for infectious population and "+fixed(boards[1].minMax)+" for new infections. These may occur at different candidates from those above.");
+  const columns=L(["順位","平均誤差","MAE 80%","MAE 65%","最大差","R₀","開始日","T（日）","初期人数","グラフ"],["Rank","Mean MAE","MAE 80%","MAE 65%","Max gap","R₀","Start day","T (days)","Initial I","Chart"]);
+  $("gridRanks").innerHTML=boards.map((b,i)=>`<h3>${gridLabels[i]}</h3><div class="table-wrap"><table><thead><tr>${columns.map(v=>'<th scope="col">'+v+'</th>').join("")}</tr></thead><tbody>${b.top.map((v,j)=>`<tr><th scope="row">${j+1}</th>${[fixed(v.loss),fixed(v.x),fixed(v.y),fixed(v.m),v.r0,v.start,v.gen,v.seed].map(z=>'<td>'+z+'</td>').join("")}<td><button data-candidate="${i},${j}">${L("表示","View")}</button></td></tr>`).join("")}</tbody></table></div>`).join("");
+  drawGridProgress();
+ }
+ function drawGridProgress(){
+  $("gridRun").textContent=activeGrid?L("再計算を中止","Stop"):L("全候補を再計算","Recompute all candidates");
+  $("gridFullCSV").hidden=!finishedGrid||!!activeGrid;
+  $("gridProgress").hidden=!activeGrid;
+  $("gridStatus").textContent=activeGrid?L("両方の探索範囲と期間をブラウザ内で再計算しています。","Recomputing both grids and both time windows locally."):
+    (gridState==="stopped"?L("再計算を中止しました。","Stopped. "):gridState==="failed"?L("再計算できませんでした。","Could not recompute. "):"")+
+    (finishedGrid?L("全117,116通りを再計算しました。全候補のCSVには両方の範囲と期間を含みます。","Recomputed 117,116 candidates. The full CSV covers both grids and windows."):L("公開時の集計を表示しています。全候補のCSVは再計算後に保存できます。","Showing precomputed results. Recompute to enable the full CSV."));
+ }
+ function toggleSearch(){
+  if(activeGrid){activeGrid=null;gridState="stopped";drawGridProgress();return;}
+  const job=gridRun();activeGrid=job;gridState="running";$("gridProgress").value=0;drawGridProgress();
+  function part(){
+   if(activeGrid!==job)return;
+   try{
+    const start=performance.now();let count;
+    do{count=job.next(64);}while(count<job.plan.total&&performance.now()-start<15);
+    $("gridProgress").value=count;
+    if(count===job.plan.total){finishedGrid=job;activeGrid=null;gridState="done";drawSearch();}
+    else setTimeout(part,0);
+   }catch{activeGrid=null;gridState="failed";drawGridProgress();}
+  }
+  setTimeout(part,0);
+ }
+ function gridCSV(full){
+  const sections=["all_stock","all_new","days25_60_stock","days25_60_new"];
+  const chunks=["\ufeff"];
+  if(full){
+   if(!finishedGrid)return;
+   const {plan,results}=finishedGrid;
+   chunks.push("id,in_restricted_grid,R0,mean_infectious_days,start_day,initial_infectious,"+sections.flatMap(k=>["MAE80","MAE65","mean_MAE","max_abs_gap"].map(label=>k+"_"+label)).join(",")+"\r\n");
+   let buffer=[];
+   for(let i=0;i<plan.total;i++){
+    const v=plan.at(i),row=[i,+(i<plan.fixed),v.r0,v.gen,v.start,v.seed];
+    for(let k=0;k<4;k++){const pos=i*12+3*k,x=results[pos],y=results[pos+1];row.push(x,y,(x+y)/2,results[pos+2]);}
+    buffer.push(row.join(",")+"\r\n");
+    if(buffer.length===1000){chunks.push(buffer.join(""));buffer=[];}
+   }
+   chunks.push(buffer.join(""));
+  }else{
+   chunks.push("grid,series,rank,id,R0,mean_infectious_days,start_day,initial_infectious,MAE80,MAE65,mean_MAE,max_abs_gap,search_url\r\n");
+   pageBoards().forEach((b,i)=>b.top.forEach((v,j)=>chunks.push([wide?"expanded":"restricted",sections[boardIndex()%4+i],j+1,v.id,v.r0,v.gen,v.start,v.seed,v.x,v.y,v.loss,v.m,searchAddress()].join(",")+"\r\n")));
+  }
+  download(new Blob(chunks,{type:"text/csv;charset=utf-8"}),full?"fig2-grid-all-v0.4.csv":"fig2-grid-top-v0.4.csv");
+ }
+ function chooseGridCandidate(event){
+  const id=event.target.dataset.candidate;if(!id||recording)return;
+  const [k,rank]=id.split(",").map(Number),v=pageBoards()[k].top[rank];
+  p={...def,r0:v.r0,gen:v.gen,seed:v.seed,start:v.start,view:k?"flow":"stock",reports:false,common:shortWindow,omit:shortWindow};
+  setup();$("graph").scrollIntoView();
+ }
+ function initSearch(){
+  $("gridCards").onclick=chooseGridCandidate;$("gridRanks").onclick=chooseGridCandidate;
+  $("wide").onclick=()=>{wide=true;drawSearch();};
+  $("strict").onclick=()=>{wide=false;drawSearch();};
+  $("window25").onchange=()=>{shortWindow=$("window25").checked;drawSearch();};
+  $("gridRun").onclick=toggleSearch;
+  $("gridTopCSV").onclick=()=>gridCSV(false);
+  $("gridFullCSV").onclick=()=>gridCSV(true);
+  $("gridShare").onclick=async()=>{const address=searchAddress();try{await navigator.clipboard.writeText(address);$("gridMessage").textContent=L("探索結果のURLをコピーしました。","Search URL copied.");}catch{$("gridMessage").textContent=address;}};
+  drawSearch();
  }
  function layout(){
   document.body.classList.add("figure");document.body.classList.toggle("lang-en",isEN);
@@ -280,7 +487,7 @@ function startFigure(){
   document.querySelector(".hero p").textContent=L("2020年4月22日の専門家会議・図2と独自の再計算を比べます。縦軸を切り替えて、接触を減らした直後の違いに注目してください。","Compare Figure 2 from 22 April 2020 with an independent calculation. Switch the quantity on the vertical axis and watch what happens after contact reduction.");
   document.querySelector(".notice").hidden=true;
   document.querySelector("main").innerHTML=`
-  <div class="links"><a href="${isEN?'?lang=en':'?mode=renewal'}">← ${L("従来のシミュレーター","Renewal simulator")}</a><a href="#fit">${L("原図との誤差を見る ↓","Compare errors ↓")}</a><a target="_blank" rel="noopener" href="${pdf}">${L("原図を開く（厚労省 PDF 3ページ）↗","Open Figure 2 · MHLW PDF p. 3 ↗")}</a></div>
+  <div class="links"><a href="${isEN?'?lang=en':'?mode=renewal'}">← ${L("従来のシミュレーター","Renewal simulator")}</a><a href="#fit">${L("原図との誤差を見る ↓","Compare errors ↓")}</a><a href="#search">${L("再現条件を探す ↓","Search parameters ↓")}</a><a target="_blank" rel="noopener" href="${pdf}">${L("原図を開く（厚労省 PDF 3ページ）↗","Open Figure 2 · MHLW PDF p. 3 ↗")}</a></div>
   <div class="layout" id="graph"><section class="panel">
   <div class="seg"><button id="stock">${L("感染性のある人数","Infectious population")}</button><button id="flow">${L("1日ごとの新規感染数","Daily new infections")}</button></div>
   <p class="footnote" id="meaning"></p>
@@ -320,6 +527,34 @@ function startFigure(){
    </details>
    <div class="buttons"><button id="fitCSV" class="primary">${L("検証用CSVを保存","Export comparison CSV")}</button><button id="fitLink">${L("この比較のURLをコピー","Copy comparison link")}</button><button id="fitReset">${L("計算条件と比較を初期化","Reset model and comparison")}</button></div>
    <div class="state" id="fitState" role="status"></div>
+  </section>
+  <section id="search" class="panel detail" aria-labelledby="searchTitle">
+   <div class="fitTop"><h2 id="searchTitle">${L("新規感染数で原図の2本の線に近づけるか","Can daily new infections match both curves?")}</h2>
+    <a href="#graph">${L("グラフに戻る ↑","Back to chart ↑")}</a></div>
+   <p class="footnote">${L("80％線と65％線に共通の条件を使い、各線の平均絶対誤差（MAE）を半分ずつ重み付けして、最も小さくなる候補を指標別に探しました。上のグラフの設定とは独立した探索です。","For each quantity, the search minimizes the average of the two mean absolute errors (MAEs), weighting each curve equally. Both reductions share one parameter set. The search is independent of the chart controls.")}</p>
+   <div class="seg gridModes"><button id="strict">${L("原図の条件を固定","Figure 2 constraints")}</button><button id="wide">${L("R₀ と削減開始日も変更","Vary R₀ and start day")}</button></div>
+   <label class="toggle"><input id="window25" type="checkbox" ${shortWindow?"checked":""}>${L("頂点を除き、両線を25〜60日目の8点ずつで比較する","Omit the peak and compare eight points per curve on days 25–60")}</label>
+   <p class="gridScope" id="gridScope"></p>
+   <div class="fitGrid" id="gridCards" aria-live="polite"></div>
+   <p class="footnote" id="gridNotes"></p>
+   <p class="meta">${L("「グラフで見る」を押すと、計算条件と比較期間を選んだ候補に合わせます。読取点は5日間隔です。点の間で曲線が大きくずれる場合もあります。","Viewing a candidate sets the chart and comparison controls to its parameters and scoring window. The curves may diverge between the sampled five-day points.")}</p>
+   <details class="audit"><summary>${L("上位5候補を指標別に見る","View the top five for each quantity")}</summary><div id="gridRanks"></div></details>
+   <details class="audit"><summary>${L("探索条件と結果の読み方","Search design and interpretation")}</summary>
+    <p>${L("固定探索では、図2の R₀＝2.5、接触削減開始20日目、削減率80％と65％を使います。平均感染性期間 T を2～9日（0.1日刻み）、初期の感染性人口を成人1～100人（1人刻み）とした7,100通りです。","The restricted grid fixes R₀ = 2.5, intervention on day 20, and reductions of 80% and 65%. Mean infectious period T spans 2–9 days by 0.1 and the initial infectious population spans 1–100 adults by 1, giving 7,100 combinations.")}</p>
+    <p>${L("拡張探索は上の7,100通りをすべて含み、次の組み合わせを重複なく追加します。削減率は両線とも固定です。","The expanded grid includes all 7,100 restricted candidates plus the following combinations, removing duplicates. Both reduction percentages stay fixed.")}</p>
+    <ul>
+     <li>R₀ ∈ {1.2, 1.4, 1.6, 1.8, 2.0, 2.2, 2.4, 2.5, 2.6, 2.8, 3.0, 3.2, 3.4, 3.6, 3.8, 4.0}</li>
+     <li>${L("削減開始日","Start day")} ∈ {5, 10, 15, 18, 19, 20, 21, 22, 25, 30, 35, 40}</li>
+     <li>T ∈ ${L("2～9日（0.2日刻み）","2–9 days by 0.2")}</li>
+     <li>${L("初期の感染性人口","Initial infectious adults")} ∈ {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30, 50, 75, 100}</li>
+    </ul>
+    <p>${L("原図の感染日別の縦軸をそのまま比較します。20日目を含める場合、共通の頂点を各線に1回ずつ含めます。新規感染は直前24時間の積分で、開始日の値は削減直前までの24時間分です。報告遅延・指数化・縦方向の倍率調整は使いません。","Raw infection-date values are compared. When included, the common day-20 peak enters each curve once. Daily incidence integrates the preceding 24 hours, so the intervention-day value covers the day before the switch. No reporting delay, indexing or vertical rescaling is fitted.")}</p>
+    <p>${L("最小値はここで試した離散的な候補の範囲に限ります。別のモデル、日付の定義、刻み幅、探索範囲では変わり得ます。原図を参考に構成したモデルで同じ原図に合わせており、独立した予測検証ではありません。","Minima apply only to the listed grid. Different models, time conventions, step sizes or parameter ranges could yield other results. The same chart informed the reconstruction and the score. This is an in-sample comparison.")}</p>
+    <a href="https://github.com/GeorgeKujo/GeorgeKujo.github.io/blob/main/80-percent-simulator/index.html" target="_blank" rel="noopener">${L("計算コードを開く ↗","Inspect the code ↗")}</a>
+   </details>
+   <div class="buttons"><button class="primary" id="gridRun">${L("全候補を再計算","Recompute all candidates")}</button><button id="gridTopCSV">${L("上位候補のCSV","Top candidates CSV")}</button><button id="gridFullCSV" hidden>${L("全候補のCSV","All candidates CSV")}</button><button id="gridShare">${L("探索結果のURLをコピー","Copy search URL")}</button></div>
+   <progress id="gridProgress" hidden max="117116" value="0" aria-label="Search"></progress>
+   <p class="meta" id="gridStatus" role="status"></p><div class="state" id="gridMessage" role="status"></div>
   </section>
   <section class="panel detail"><h2>${L("削減の前後で、何が変わるか","What changes at the intervention?")}</h2>
   <div class="table-wrap"><table><thead><tr>${L(["条件","削減時点の感染性人口","削減前の24時間の新規感染","削減後の24時間の新規感染","直後の新規感染ペース（人/日）"],["Scenario","Infectious at switch","New in preceding 24 h","New in next 24 h","Rate just after (per day)"]).map(k=>'<th>'+k+'</th>').join('')}</tr></thead><tbody id="rows"></tbody></table></div>
@@ -409,7 +644,7 @@ function startFigure(){
   download(new Blob(["\ufeff"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"}),"fig2-independent-SIR.csv");
  }
  function run(video){
-  if(recording)return;
+  if(recording||activeGrid){if(activeGrid)$("state").textContent=L("再計算が終わってから再生してください。","Wait until the search finishes.");return;}
   let recorder,stream,parts=[],canvas=video?document.createElement("canvas"):$("plot");
   if(video)try{
    paint(0,canvas);stream=canvas.captureStream(24);
@@ -430,7 +665,7 @@ function startFigure(){
   requestAnimationFrame(frame);
  }
  function setup(){
-  layout();
+  layout();initSearch();
   for(const [id] of controls)$(id).oninput=()=>{p[id]=+$(id).value;render();};
   for(const id of ["reports","points"])$(id).onchange=()=>{p[id]=$(id).checked;render();};
   for(const id of ["flow","stock"])$(id).onclick=()=>{p.view=id;render();};
