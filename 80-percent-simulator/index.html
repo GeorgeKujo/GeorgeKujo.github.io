@@ -44,12 +44,34 @@ body.figure .hero{padding:24px 18px}body.figure h1{font-size:clamp(1.6rem,3vw,2.
 @media(max-width:870px){.figure .layout{grid-template-columns:minmax(0,1fr)}.figure .controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px}.layout,.blocks{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.figure .panel{padding:11px}.figure .controls{grid-template-columns:minmax(0,1fr)}.figure .hero{padding:16px}.figure .hero p,.figure .footnote{font-size:.8rem}.figure .links,.seg button{font-size:.8rem}.figure canvas{height:315px}.figure .layout{gap:10px}.figure .compact{gap:3px 10px}.figure .toggle{font-size:.8rem}.figure .readout{font-size:.81rem}.figure .buttons button{padding:8px}.figure .kicker{font-size:.7rem}.figure .chart-frame{margin-top:2px}}
 @media(max-width:400px){.switches{grid-template-columns:1fr}}
+.fit,#graph{scroll-margin-top:12px}
+.fitTop,.fitHead,.fitOptions{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.fitTop,.fitHead{justify-content:space-between}
+.fitTop h2{margin:0}.fitTop a,.fitOptions,.audit{font-size:.87rem}
+.fitOptions{margin:12px 0 5px;gap:5px 22px}
+.fitOptions label{display:inline-flex;align-items:center;gap:7px;cursor:pointer;min-height:32px}
+.fitOptions input{margin:0;accent-color:#1557a9;width:16px;height:16px}
+.fitWarning{font-size:.86rem;padding:8px 12px;background:#fff5dc;border-left:3px solid #d68f26;color:#694100}
+.fitGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.fitBox{padding:13px;border:1px solid var(--line);border-top:3px solid #1961bd;border-radius:10px;min-width:0}
+.fitBox:last-child{border-top-color:#b55614}
+.fitHead{margin-bottom:9px;font-size:.92rem}.fitHead span{font-size:.78rem;color:var(--muted)}
+.fitBox th,.fitBox td{padding:7px 5px}.fitBox th:first-child{white-space:normal;line-height:1.4}
+.fitBox tbody th,.audit tbody th{font-weight:500;background:white}
+.fitBox td:nth-child(2){font-weight:750;font-size:1rem;background:#f0f6fb}
+.fitBox td small{display:block;color:var(--muted)}
+.audit{margin:12px 0;border-top:1px solid var(--line);padding-top:10px}
+.audit h3{margin:14px 0 3px;font-size:.92rem}.audit .table-wrap{max-height:330px}
+.audit thead th{position:sticky;top:0}.audit tbody tr:nth-child(even) td{background:#f7fafc}
+.fit .table-wrap{font-variant-numeric:tabular-nums}
+@media(max-width:960px){.fitGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.fitBox{padding:9px 7px}.fitBox table td,.fitBox table th{padding:6px 3px;font-size:.75rem}.fitBox td:nth-child(2){font-size:.86rem}.fitOptions{gap:3px 13px}.fitHead{font-size:.83rem}}
 </style>
 </head>
 <body>
 <header><a href="/ja/"><img src="/assets/emblem.jpg" alt="" width="32" height="32"> George Kujo</a><nav><a href="/ja/research/covid-policy/"><span class="ja">COVID政策検証</span><span class="en">COVID policy research</span></a><button type="button" id="language" aria-label="Switch language">English</button></nav></header>
 <section class="hero"><div class="hero-inner">
-<div class="kicker">George Kujo / Interactive Research Tools · v0.2 (2026-12-31)</div>
+<div class="kicker">George Kujo / Interactive Research Tools · v0.3 (2026-12-31)</div>
 <h1><span class="ja">「接触8割削減」のグラフを自分で動かす</span><span class="en">Explore the “80% contact reduction” curves</span></h1>
 <p><span class="ja">接触削減率、基本再生産数、世代時間、報告遅延などを変更し、感染日別と報告日別の曲線を比較できます。政策数値を論じる前に、どの仮定がどの結果を生むのかを可視化します。</span><span class="en">Change contact reduction, reproduction number, generation time, and reporting delay. Compare infection-date and report-date curves to see how assumptions shape the result.</span></p>
 <div class="notice"><strong><span class="ja">重要：原図の再現ではありません。</span><span class="en">Important: Not a reconstruction of the historical chart.</span></strong> <span class="ja">このページは独立した単純化モデルによる概念実験です。2020年の西浦博教授の計算コード、実際の感染者数、政策効果の推定ではありません。</span><span class="en">This is an independent conceptual simulation. It is not Hiroshi Nishiura’s 2020 code, observed case data, or a causal estimate of policy effects.</span></div>
@@ -108,7 +130,7 @@ body.figure .hero{padding:24px 18px}body.figure h1{font-size:clamp(1.6rem,3vw,2.
 <li><a href="https://agora-web.jp/archives/260406032251.html" target="_blank" rel="noopener"><span class="ja">アゴラ：接触8割削減の科学的根拠を検証した関連論考</span><span class="en">Agora: critical analysis of the scientific basis for 80% reduction (Japanese)</span></a></li>
 <li><a href="/ja/research/covid-policy/"><span class="ja">九条丈二：COVID政策検証プロジェクト</span><span class="en">George Kujo: COVID Policy Review project</span></a></li>
 </ul>
-<p><span class="ja">改訂履歴：v0.2（2026年12月31日）図2との比較を追加。v0.1（2026年12月30日）・教育用モデル公開。原図の厳密な再現・実証検証は未実施。</span><span class="en">v0.2 (31 December 2026). Added comparison with Figure 2. v0.1 (30 December 2026). Educational model only; exact historical reconstruction and empirical validation not completed.</span></p>
+<p><span class="ja">改訂履歴：v0.3（2026年12月31日）図2との誤差比較と検証用CSVを追加。v0.2（2026年12月31日）図2との比較を追加。v0.1（2026年12月30日）・教育用モデル公開。原図の厳密な再現・実証検証は未実施。</span><span class="en">v0.3 (31 December 2026). Error metrics and audit CSV. v0.2 (31 December 2026). Added comparison with Figure 2. v0.1 (30 December 2026). Educational model only; exact historical reconstruction and empirical validation not completed.</span></p>
 </section>
 </div>
 </main>
@@ -161,8 +183,31 @@ function calculateSIR(p,q){
 // 1191 x 1684 raster, x ~= 220+8.93t, y ~= 1163.5-0.699v.
 // At t=20 use the common apex. Omit indistinct tail of the blue line.
 const figurePoints=[[20,517,517],[25,308,455],[30,182,399],[35,108,350],[40,65,307],[45,39,270],[50,23,237],[55,14,208],[60,8,182],[65,null,161],[70,null,141],[75,null,124],[80,null,109]];
+// Read the two infection-date traces separately. No imputation or fitting.
+// Normalization uses each series' own day 20 and drops the anchor from scoring.
+function compareFigure(p,data){
+ const keys=["stock","flow"];
+ return data.map((series,i)=>{
+  const target=[80,65][i],q=[p.q,p.compare][i],code="AB"[i];
+  const points=figurePoints.filter(r=>r[i+1]!=null && r[0]<=p.end &&
+   (!p.common||r[0]<=60) && (!(p.indexed||p.omit)||r[0]>20));
+  const scale=(x,base)=>p.indexed?100*x/base:x;
+  const rows=points.map(r=>{
+   const day=r[0],original=scale(r[i+1],figurePoints[0][i+1]);
+   const values=keys.map(k=>scale(series[k][day],series[k][20]));
+   return {day,original,values,diff:values.map(x=>x-original)};
+  });
+  const stats=keys.map((key,k)=>{
+   const abs=rows.map(r=>Math.abs(r.diff[k]));
+   const n=abs.length,peak=Math.max(...abs);
+   return {key,n,mae:abs.reduce((a,b)=>a+b,0)/n,
+    rmse:Math.sqrt(abs.reduce((a,b)=>a+b*b,0)/n),peak,day:rows[abs.indexOf(peak)].day};
+  });
+  return {code,target,q,rows,stats};
+ });
+}
 function startFigure(){
- const def={q:80,compare:65,r0:2.5,gen:4.8,start:20,seed:1,lag:12.12405,end:80,view:"stock",points:true,reports:true};
+ const def={q:80,compare:65,r0:2.5,gen:4.8,start:20,seed:1,lag:12.12405,end:80,view:"stock",points:true,reports:true,common:false,omit:false,indexed:false};
  const controls=[
  ["q","A ・接触削減率","A · Contact reduction",0,95,1,"%"],
  ["compare","B ・接触削減率","B · Contact reduction",0,95,1,"%"],
@@ -179,11 +224,52 @@ function startFigure(){
  }
  if(params.get("view")==="flow")p.view="flow";
  for(const k of ["points","reports"])p[k]=params.get(k)!=="0";
+ for(const k of ["common","omit","indexed"])p[k]=params.get(k)==="1";
  let data,recording=false;
- const url=()=>{let u=new URL(location.href);u.search="";u.searchParams.set("mode","fig2");if(isEN)u.searchParams.set("lang","en");for(const k in p)if(p[k]!==def[k])u.searchParams.set(k,typeof p[k]==="boolean"?+p[k]:p[k]);return u.href;};
+ const url=()=>{let u=new URL(location.href);u.search="";u.hash="";u.searchParams.set("mode","fig2");if(isEN)u.searchParams.set("lang","en");for(const k in p)if(p[k]!==def[k])u.searchParams.set(k,typeof p[k]==="boolean"?+p[k]:p[k]);return u.href;};
  const home=()=>isEN?"/":"/ja/";
  const fmt=v=>v==null?"—":v.toLocaleString(isEN?"en-US":"ja-JP",{maximumFractionDigits:2});
  const pdf="https://www.mhlw.go.jp/content/10900000/000624048.pdf#page=3";
+ const quantities=L(["感染性人口","新規感染数"],["Infectious population","Daily new infections"]);
+ const fixed=v=>v.toLocaleString(isEN?"en-US":"ja-JP",{minimumFractionDigits:2,maximumFractionDigits:2});
+ function renderFit(){
+  const fit=compareFigure(p,data);
+  $("omit").disabled=p.indexed;
+  $("omit").checked=p.indexed||p.omit;
+  $("fitScope").textContent=(p.indexed?
+   L("指数の差を表示中。基準の20日目を除きます。","Differences in index points. Day 20 is excluded."):
+   L("原図の縦軸と計算値の差を表示中。","Differences on the original vertical scale."))+
+   L(" グラフの表示切替にかかわらず、表示期間内の感染日別の点と両指標を比較します。報告の遅れは集計に含めません。"," Both quantities use the infection-date points within the displayed horizon, regardless of chart visibility. Delayed curves are excluded.");
+  const changed=p.q!==80||p.compare!==65||p.start!==20||p.r0!==2.5;
+  $("fitWarning").hidden=!changed;
+  $("fitWarning").textContent=changed?L("原図と異なる条件での比較です。原図は R₀＝2.5、20日目に削減開始。A は常に原図の80％線、B は65％線と比べます。","Scenario differs from Figure 2 (R₀ = 2.5, intervention on day 20). A always uses the 80% reference and B the 65% reference."):"";
+  const title=f=>f.code+" "+f.q+"% "+L("と原図の","vs. Fig. 2 at ")+f.target+"%";
+  const heads=items=>'<thead><tr>'+items.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr></thead>';
+  $("fitCards").innerHTML=fit.map(f=>{
+   const a=f.rows;
+   return `<div class="fitBox"><div class="fitHead"><b>${title(f)}</b><span>${L("流行","Days ")}${a[0].day}–${a[a.length-1].day}${L("日目","")} · ${a.length}${L("点"," points")}</span></div>
+    <div class="table-wrap"><table aria-label="${title(f)}">
+    ${heads([L("指標","Quantity"),"MAE","RMSE",L("最大差","Max |d|")])}
+    <tbody>${f.stats.map((s,k)=>`<tr><th scope="row">${quantities[k]}</th><td>${fixed(s.mae)}</td><td>${fixed(s.rmse)}</td><td>${fixed(s.peak)}<small>${L(s.day+"日目","Day "+s.day)}</small></td></tr>`).join("")}</tbody></table></div></div>`;
+  }).join("");
+  $("fitDays").innerHTML='<p>'+L("差は計算値 − 読取値。正なら計算値が上、負なら下です。","Difference = calculated − digitized. Positive means the calculation is higher.")+'</p>'+fit.map(f=>`
+    <h3>${title(f)}</h3><div class="table-wrap"><table aria-label="${title(f)}">
+    ${heads(L(["流行日","読取値","感染性人口","人口の差","新規感染数","新規の差"],["Day","Digitized","Infectious","Difference","Daily new","Difference"]))}
+    <tbody>${f.rows.map(r=>`<tr><th scope="row">${r.day}</th>${[r.original,r.values[0],r.diff[0],r.values[1],r.diff[1]].map(v=>'<td>'+fixed(v)+'</td>').join("")}</tr>`).join("")}</tbody></table></div>`).join("");
+  $("fitState").textContent="";
+ }
+ function fitCSV(){
+  const rows=["version,scenario,reference_pct,model_pct,day,quantity,scale,reference_raw,model_raw,reference_value,model_value,model_minus_reference,absolute_difference,squared_difference,n,MAE,RMSE,max_abs_difference,day_of_max,common_through_day60,exclude_day20,R0,mean_duration_days,intervention_day,initial_infectious,last_day,source,settings_url"];
+  for(const [i,f] of compareFigure(p,data).entries()){
+   for(const [k,s] of f.stats.entries())for(const r of f.rows){
+    const d=r.diff[k],ref=figurePoints.find(v=>v[0]===r.day)[i+1];
+    rows.push(["0.3",f.code,f.target,f.q,r.day,k?"new_last_24h":"stock",p.indexed?"day20_100":"raw",
+     ref,data[i][s.key][r.day],r.original,r.values[k],d,Math.abs(d),d*d,s.n,s.mae,s.rmse,s.peak,s.day,
+     +p.common,+(p.omit||p.indexed),p.r0,p.gen,p.start,p.seed,p.end,pdf,url()+"#fit"].join(","));
+   }
+  }
+  download(new Blob(["\ufeff"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"}),"fig2-comparison-v0.3.csv");
+ }
  function layout(){
   document.body.classList.add("figure");document.body.classList.toggle("lang-en",isEN);
   document.documentElement.lang=isEN?"en":"ja";
@@ -194,8 +280,8 @@ function startFigure(){
   document.querySelector(".hero p").textContent=L("2020年4月22日の専門家会議・図2と独自の再計算を比べます。縦軸を切り替えて、接触を減らした直後の違いに注目してください。","Compare Figure 2 from 22 April 2020 with an independent calculation. Switch the quantity on the vertical axis and watch what happens after contact reduction.");
   document.querySelector(".notice").hidden=true;
   document.querySelector("main").innerHTML=`
-  <div class="links"><a href="${isEN?'?lang=en':'?mode=renewal'}">← ${L("従来のシミュレーター","Renewal simulator")}</a><a target="_blank" rel="noopener" href="${pdf}">${L("原図を開く（厚労省 PDF 3ページ）↗","Open Figure 2 · MHLW PDF p. 3 ↗")}</a></div>
-  <div class="layout"><section class="panel">
+  <div class="links"><a href="${isEN?'?lang=en':'?mode=renewal'}">← ${L("従来のシミュレーター","Renewal simulator")}</a><a href="#fit">${L("原図との誤差を見る ↓","Compare errors ↓")}</a><a target="_blank" rel="noopener" href="${pdf}">${L("原図を開く（厚労省 PDF 3ページ）↗","Open Figure 2 · MHLW PDF p. 3 ↗")}</a></div>
+  <div class="layout" id="graph"><section class="panel">
   <div class="seg"><button id="stock">${L("感染性のある人数","Infectious population")}</button><button id="flow">${L("1日ごとの新規感染数","Daily new infections")}</button></div>
   <p class="footnote" id="meaning"></p>
   <div class="chart-frame"><canvas id="plot" role="img"></canvas></div>
@@ -211,6 +297,30 @@ function startFigure(){
   <div class="controls">${controls.map(([id,ja,en,min,max,step])=>`<div class="control"><label for="${id}">${L(ja,en)}<output id="${id}Val"></output></label><input type="range" min="${min}" max="${max}" step="${step}" value="${p[id]}" id="${id}"></div>`).join("")}</div>
   <p class="meta" id="reproduction"></p>
   </section></div>
+  <section class="panel detail fit" id="fit" aria-labelledby="fitTitle">
+   <div class="fitTop"><h2 id="fitTitle">${L("原図の読取値にどれだけ近いか","How close are the curves to Figure 2?")}</h2>
+    <a href="#graph">${L("グラフに戻る ↑","Back to chart ↑")}</a></div>
+   <p class="footnote">${L("同じ流行日の原図と計算値を比べます。平均絶対誤差（MAE）は差の絶対値の平均です。二乗平均平方根誤差（RMSE）は大きなずれを強く反映します。いずれも小さいほど近い値です。","Compare the plotted values on the same epidemic days. Mean absolute error (MAE) averages absolute differences. Root mean square error (RMSE) gives greater weight to large gaps. Smaller values mean closer agreement.")}</p>
+   <div class="fitOptions">
+    <label><input id="common" type="checkbox" ${p.common?"checked":""}>${L("両線とも60日目まで","Use days through 60 for both")}</label>
+    <label><input id="omit" type="checkbox" ${p.omit?"checked":""}>${L("20日目を除く","Exclude day 20")}</label>
+    <label><input id="indexed" type="checkbox" ${p.indexed?"checked":""}>${L("20日目を100にそろえる","Index each series to 100 on day 20")}</label>
+   </div>
+   <p id="fitScope" class="meta"></p>
+   <p id="fitWarning" class="fitWarning" hidden></p>
+   <div class="fitGrid" id="fitCards" aria-live="polite"></div>
+   <p class="footnote">${L("画像上の縦1ピクセルは約1.43に相当します。細かな差には読取誤差が含まれます。原図は新規感染者数と表記しています。感染性人口はある時点の人数、新規感染数は直前24時間の合計です。数値の近さだけで、原図の作成方法や政策の妥当性は判定できません。","One vertical pixel spans about 1.43 raw units. Small differences include digitization error. Figure 2 labels its axis as new infections. Infectious population is measured at a point in time, daily incidence over the preceding 24 hours. Numerical agreement alone cannot establish how the chart was made or evaluate policy.")}</p>
+   <details class="audit"><summary>${L("日ごとの読取値・計算値・差","Values and signed differences by day")}</summary>
+   <div id="fitDays"></div></details>
+   <details class="audit"><summary>${L("読取方法・計算式・限界","Digitization, formulas and limitations")}</summary>
+    <p>${L("厚労省PDFの3ページ目を1191 × 1684ピクセルで表示し、図2の感染日別の線を流行20日目から5日刻みで読み取りました。画像左上を原点とした目盛りの近似式は x ≈ 220 + 8.93 × 日数、y ≈ 1163.5 − 0.699 × 縦軸の値です。頂点は両線共通で、青線は60日目、灰色線は80日目までを採用しました。","In a 1191 × 1684 px rendering of PDF page 3, the infection-date curves were read at five-day intervals from day 20. Approximate pixel coordinates from the top left are x ≈ 220 + 8.93 × day and y ≈ 1163.5 − 0.699 × value. Both share the peak. Blue ends at day 60 in this sample and grey at day 80.")}</p>
+    <p>${L("差 d は計算値から読取値を引いた値です。各点は等しい重みで、MAE = Σ|d| / n、RMSE = √(Σd² / n)、最大差 = max |d|。欠測点は補間せず、丸める前に集計します。20日目を100にそろえる場合、原図と各計算系列をそれぞれ自身の20日目の値で割って100倍し、基準日は集計から外します。","Signed difference d = simulated value − digitized value. All n points have equal weight. MAE = Σ|d| / n, RMSE = √(Σd² / n), maximum = max |d|. No interpolation or rounding before aggregation. Indexing divides each series by its own day-20 value and multiplies by 100, excluding the anchor from the score.")}</p>
+    <p>${L("縦軸の1ピクセルは約1.43に相当します。線幅や横方向のずれにも左右されるため、小数点以下の差は目安です。読取点は同一曲線上の概数で、独立した観測標本ではありません。初期設定は原図の再現を試みた先行分析を参考にしており、独立した予測精度の検証には使えません。","One vertical pixel spans about 1.43 units. Line width and horizontal alignment also matter. Decimal places are for reproducibility. Points along a curve are not independent observations. The defaults draw on earlier reconstructions, so this is not an independent forecast validation.")}</p>
+    <a href="${pdf}" target="_blank" rel="noopener">${L("原資料・図2を確認する ↗","Inspect the original Figure 2 ↗")}</a>
+   </details>
+   <div class="buttons"><button id="fitCSV" class="primary">${L("検証用CSVを保存","Export comparison CSV")}</button><button id="fitLink">${L("この比較のURLをコピー","Copy comparison link")}</button><button id="fitReset">${L("計算条件と比較を初期化","Reset model and comparison")}</button></div>
+   <div class="state" id="fitState" role="status"></div>
+  </section>
   <section class="panel detail"><h2>${L("削減の前後で、何が変わるか","What changes at the intervention?")}</h2>
   <div class="table-wrap"><table><thead><tr>${L(["条件","削減時点の感染性人口","削減前の24時間の新規感染","削減後の24時間の新規感染","直後の新規感染ペース（人/日）"],["Scenario","Infectious at switch","New in preceding 24 h","New in next 24 h","Rate just after (per day)"]).map(k=>'<th>'+k+'</th>').join('')}</tr></thead><tbody id="rows"></tbody></table></div>
   <p class="footnote" id="jump"></p>
@@ -288,7 +398,7 @@ function startFigure(){
   }).join("   /   ");
   $("readout").textContent=(stock?L("感染性人口が100人を下回る日","Infectious population below 100"):L("1日の新規感染が100人を下回る日","Daily infections below 100"))+L("（実線）　"," (solid)  ")+result;
   $("plot").setAttribute("aria-label",$("meaning").textContent+" "+$("readout").textContent);
-  $("state").textContent="";paint();
+  $("state").textContent="";renderFit();paint();
  }
  function saveCSV(){
   let rows=["day,A_stock,A_new_last_24h,A_delayed_stock,A_delayed_new,B_stock,B_new_last_24h,B_delayed_stock,B_delayed_new,fig2_80_approx,fig2_65_approx,reduction_A_pct,reduction_B_pct,R0,mean_duration_days,intervention_day,initial_infectious,delay_median_days"];
@@ -309,7 +419,7 @@ function startFigure(){
    recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(parts.length)download(new Blob(parts,{type:mimeType}),"fig2-simulation.webm");$("state").textContent=parts.length?L("動画を保存しました。","Video exported."):L("動画を作成できませんでした。","Recording failed.");};
    recorder.start(250);
   }catch{stream?.getTracks().forEach(t=>t.stop());$("state").textContent=L("WebM保存に対応するブラウザでお試しください。","WebM recording unavailable in this browser.");return;}
-  const lock=v=>{recording=v;for(const el of document.querySelectorAll("button,input"))el.disabled=v;};
+  const lock=v=>{recording=v;for(const el of document.querySelectorAll("button,input"))el.disabled=v;if(!v)$("omit").disabled=p.indexed;};
   lock(true);const start=performance.now();
   function frame(t){
    const d=Math.max(0,Math.min(p.end,Math.floor((t-start)/7000*p.end)));
@@ -332,6 +442,10 @@ function startFigure(){
   $("play").onclick=()=>run(false);$("video").onclick=()=>run(true);
   $("png").onclick=()=>{const c=document.createElement("canvas");paint(p.end,c);c.toBlob(b=>{if(b)download(b,"fig2-"+p.view+".png");});};
   $("csv").onclick=saveCSV;
+  for(const id of ["common","omit","indexed"])$(id).onchange=()=>{p[id]=$(id).checked;renderFit();};
+  $("fitCSV").onclick=fitCSV;
+  $("fitLink").onclick=async()=>{const link=url()+"#fit";try{await navigator.clipboard.writeText(link);$("fitState").textContent=L("比較のURLをコピーしました。","Comparison link copied.");}catch{$("fitState").textContent=link;}};
+  $("fitReset").onclick=()=>{p={...def};setup();$("fit").scrollIntoView();};
   render();
  }
  setup();window.addEventListener("resize",()=>{if(!recording)paint();});
